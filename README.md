@@ -43,8 +43,9 @@ the highest compatible assurance level.
 
 - `strict-e2ee`: only verified participant devices can decrypt conversation
   history. Losing all verified devices and exports may permanently lose history.
-- `managed-recovery`: clients create recovery material for a visibly identified
-  recovery authority. It is never enabled silently.
+- `managed-recovery`: a visibly identified recovery authority may authorize a
+  new verified device to replace lost device leaves. It is never enabled silently,
+  and the authority does not receive serialized live MLS state through this API.
 
 Sensitive agent exchange additionally declares whether a value is
 `tool-confined`, `endpoint-visible`, or `model-visible`. `tool-confined` is the
@@ -61,13 +62,18 @@ MLS deliberately does not define an application's Authentication Service or
 Delivery Service. AbsoluteJS keeps those dependencies visible so a cryptographic
 engine cannot silently become the identity authority, transport, or recovery
 authority. Strict E2EE never receives a `RecoveryAuthority`; managed recovery
-must identify and configure one explicitly.
+must identify and configure a `RecoveryGrantVerifier` explicitly. Recovery after
+state loss follows RFC 9750's rejoin-and-remove model: bind a short-lived grant to
+the replacement credential, add it, and remove the lost leaves in one commit.
 
 Changing modes is not a session mutation. Call
 `planSecurityModeTransition()`, create a new conversation in the requested
 mode, re-add verified devices, and visibly retire the prior conversation.
 New conversations begin with their creator only; add every other device through
 `addMembers()` so its Welcome message cannot be accidentally discarded.
+Joining a Welcome requires `expectedSecurityMode`, and the returned session
+exposes the mode authenticated by provider state. Callers must reject any
+strict/managed mismatch instead of trusting delivery metadata.
 
 Public TypeScript contracts use type aliases rather than interfaces so unions,
 intersections, and provider capability composition stay explicit.
@@ -81,6 +87,13 @@ report binds the provider ID, package name, exact package version, runtime, suit
 scenarios, implementation identities, vector sources, and an evidence digest.
 `checkE2EECertification()` rejects stale reports, reports for another release or
 runtime, and missing policy claims.
+
+An `independent-audit` claim additionally requires an HTTPS report and SHA-256
+digest, an exact package/version scope, an auditor identity, a future validity
+date, and zero unresolved critical or high findings. Deployments can set
+`trustedAuditorIds`; the library does not pretend that a provider's
+self-declaration proves reviewer independence. Any provider release or scoped
+engine change requires new audit evidence.
 
 The claims deliberately distinguish shared conformance, known-answer vectors, and
 cross-implementation testing. Passing the MLS Working Group vectors does not by
