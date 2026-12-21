@@ -5,6 +5,20 @@
 		{
 			"changes": [
 				{
+					"detail": "`@absolutejs/e2ee/health` exports `createE2EEHealthChecks` for `@absolutejs/health`. Its `e2ee_certification` check runs `checkE2EECertification` for each configured provider every time it runs, so a report that goes stale, an audit that expires, or a running release or runtime that isn't the certified one fails the check, naming the provider and why; it warns 30 days (`warnWithinMs`) before the evidence lapses. `@absolutejs/health` is an optional peer.",
+					"kind": "added",
+					"summary": "A health check that E2EE certification still holds",
+					"symbols": [
+						"createE2EEHealthChecks"
+					]
+				}
+			],
+			"date": "2026-12-21",
+			"version": "0.8.2"
+		},
+		{
+			"changes": [
+				{
 					"kind": "fixed",
 					"summary": "Builds its manifest with typebox 1.x, which @absolutejs/manifest 0.10 requires; with @sinclair/typebox, setting defaults were skipped and tools were refused when called",
 					"symbols": [

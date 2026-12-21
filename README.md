@@ -100,6 +100,33 @@ cross-implementation testing. Passing the MLS Working Group vectors does not by
 itself prove application interoperability: RFC 9750 leaves Authentication Service,
 Delivery Service, identity, and application framing choices to deployments.
 
+## Health check
+
+`@absolutejs/e2ee/health` gives `@absolutejs/health` one described check for the team, `e2ee_certification`. Provider selection checks assurance, modes and runtimes once, at startup. Certification is what changes while an app runs: reports go stale and audits expire. The check runs `checkE2EECertification` each time, fails when a provider's certification no longer holds (naming the provider and why), and warns `warnWithinMs` (30 days) ahead.
+
+```ts
+import { createHealthChecker } from "@absolutejs/health";
+import { createE2EEHealthChecks } from "@absolutejs/e2ee/health";
+
+const checker = createHealthChecker({
+  checks: createE2EEHealthChecks({
+    certifications: [
+      {
+        report,
+        policy: {
+          manifest: provider.manifest,
+          maximumAgeMs: 365 * 86_400_000,
+          requiredClaims: ["independent-audit"],
+          runtime: "bun",
+        },
+      },
+    ],
+  }),
+});
+```
+
+Calls to providers are watched by the packages that make them, such as `@absolutejs/secure-messaging/health`. `@absolutejs/health` is an optional peer.
+
 ## License
 
 Apache-2.0
