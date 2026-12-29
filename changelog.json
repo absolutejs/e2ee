@@ -5,6 +5,16 @@
 		{
 			"changes": [
 				{
+					"kind": "added",
+					"summary": "Ship offline e2ee diagnostics through the ./diagnostics export for Doctor 0.147.0 and later."
+				}
+			],
+			"date": "2026-12-29",
+			"version": "0.8.3"
+		},
+		{
+			"changes": [
+				{
 					"detail": "`@absolutejs/e2ee/health` exports `createE2EEHealthChecks` for `@absolutejs/health`. Its `e2ee_certification` check runs `checkE2EECertification` for each configured provider every time it runs, so a report that goes stale, an audit that expires, or a running release or runtime that isn't the certified one fails the check, naming the provider and why; it warns 30 days (`warnWithinMs`) before the evidence lapses. `@absolutejs/health` is an optional peer.",
 					"kind": "added",
 					"summary": "A health check that E2EE certification still holds",
